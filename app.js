@@ -22,41 +22,66 @@ const COLORS_CSS = {
 const FACE_SEQUENCE = [
   {
     key: "F",
-    short: "TRƯỚC (F)",
-    name: "Mặt Trước (Front)",
-    guide: "Giữ tâm Trắng ở trên cùng, mặt Xanh lá hướng thẳng về bạn"
+    short: "TRƯỚC ",
+    name: "Mặt Trước ",
+    guide: "3x3 thì đặt tâm xanh hướng về phía bạn, tâm trắng lên trên"
   },
   {
     key: "R",
-    short: "PHẢI (R)",
-    name: "Mặt Phải (Right)",
-    guide: "Xoay ngang cục Rubik sang trái 90° để mặt Đỏ hướng về bạn"
+    short: "PHẢI ",
+    name: "Mặt Phải ",
+    guide: "Xoay ngang cục Rubik sang phải 90° "
   },
   {
     key: "B",
-    short: "SAU (B)",
-    name: "Mặt Sau (Back)",
-    guide: "Tiếp tục xoay ngang 90° để mặt Xanh dương hướng về bạn"
+    short: "SAU ",
+    name: "Mặt Sau ",
+    guide: "Tiếp tục xoay ngang 90°"
   },
   {
     key: "L",
-    short: "TRÁI (L)",
-    name: "Mặt Trái (Left)",
-    guide: "Tiếp tục xoay ngang 90° để mặt Cam hướng về bạn"
+    short: "TRÁI ",
+    name: "Mặt Trái ",
+    guide: "Tiếp tục xoay ngang 90° "
   },
   {
     key: "U",
-    short: "TRÊN (U)",
-    name: "Mặt Trên (Up)",
-    guide: "Quay về mặt Xanh lá, sau đó ngửa mặt Trắng trên đỉnh về phía bạn"
+    short: "TRÊN ",
+    name: "Mặt Trên ",
+    guide: "3x3 thì quay về mặt Xanh lá, sau đó ngửa mặt Trắng trên đỉnh về phía bạn"
   },
   {
     key: "D",
-    short: "DƯỚI (D)",
-    name: "Mặt Dưới (Down)",
-    guide: "Quay về mặt Xanh lá, sau đó lật mặt Vàng dưới đáy lên hướng về bạn"
+    short: "DƯỚI ",
+    name: "Mặt Dưới ",
+    guide: "3x3 thì quay về mặt Xanh lá, sau đó lật mặt Vàng dưới đáy lên hướng về bạn"
   }
 ];
+function getFaceGuide(size, faceIdx) {
+  const f = FACE_SEQUENCE[faceIdx].key;
+
+  if (size === 3) {
+    const guides3x3 = {
+      F: "Giữ tâm Trắng ở trên cùng, tâm Xanh lá hướng thẳng về bạn",
+      R: "Xoay ngang cục Rubik sang phải 90° để tâm Đỏ hướng về bạn",
+      B: "Tiếp tục xoay ngang 90° để tâm Xanh dương hướng về bạn",
+      L: "Tiếp tục xoay ngang 90° để tâm Cam hướng về bạn",
+      U: "Quay về tâm Xanh lá, sau đó ngửa tâm Trắng trên đỉnh về phía bạn",
+      D: "Quay về tâm Xanh lá, sau đó lật tâm Vàng dưới đáy lên hướng về bạn"
+    };
+    return guides3x3[f];
+  }
+
+  const guidesNoCenter = {
+    F: "Giữ khối thẳng đứng, nhập mặt đang phát sáng viền xanh (Mặt Trước)",
+    R: "Xoay ngang khối sang phải 90° để đưa mặt bên phải ra trước",
+    B: "Xoay ngang khối tiếp 90° để đưa mặt sau ra trước",
+    L: "Xoay ngang khối tiếp 90° để đưa mặt trái ra trước",
+    U: "Lật ngửa khối lên trên 90° để đưa mặt trên ra trước",
+    D: "Lật úp khối xuống dưới 90° để đưa mặt dưới ra trước"
+  };
+  return guidesNoCenter[f];
+}
 
 class RubikApp {
   constructor() {
@@ -327,7 +352,7 @@ class RubikApp {
     const hud = document.getElementById("activeFaceHUD");
     hud.classList.remove("hidden");
     document.getElementById("hudStep").textContent = `MẶT ${faceIdx + 1}/6`;
-    document.getElementById("hudFaceName").textContent = `ĐANG CHỈNH: ${info.short}`;
+   document.getElementById("hudOrientation").textContent = getFaceGuide(this.size, faceIdx);
     document.getElementById("hudOrientation").textContent = info.guide;
 
     // Đặt vị trí khung viền neon 3D ôm sát mặt đang tô
