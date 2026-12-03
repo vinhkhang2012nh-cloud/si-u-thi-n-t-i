@@ -68,19 +68,9 @@ function getFaceGuide(size, faceIdx) {
     L: "Xoay ngang khối tiếp 90° để đưa mặt trái ra trước",
     U: "Lật ngửa khối lên trên 90° để đưa mặt trên ra trước",
     D: "Lật úp khối xuống dưới 90° để đưa mặt dưới ra trước"
-  };
-  return guidesNoCenter[f];
-}
-
-  const guidesNoCenter = {
-    F: "Giữ khối thẳng đứng, nhập mặt đang phát sáng viền xanh (Mặt Trước)",
-    R: "Xoay ngang khối sang phải 90° để đưa mặt bên phải ra trước",
-    B: "Xoay ngang khối tiếp 90° để đưa mặt sau ra trước",
-    L: "Xoay ngang khối tiếp 90° để đưa mặt trái ra trước",
-    U: "Lật ngửa khối lên trên 90° để đưa mặt trên ra trước",
-    D: "Lật úp khối xuống dưới 90° để đưa mặt dưới ra trước"
-  };
-  return guidesNoCenter[f];
+    };
+    return guidesNoCenter[f];
+  }
 }
 
 class RubikApp {
