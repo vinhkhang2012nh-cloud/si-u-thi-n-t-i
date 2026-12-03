@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Giải Rubik from ILUSM</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Thanh điều hướng trên -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>RUBIK ILUSM</h1>
+          <small>Giải Rubik siêu nhanh</small>
+        </div>
+      </div>
+
+      <div class="size-pills" id="sizeSelector">
+        <button class="size-btn" data-size="2">2×2</button>
+        <button class="size-btn active" data-size="3">3×3</button>
+        <button class="size-btn" data-size="4">4×4</button>
+      </div>
+    </header>
+
+    <!-- Khu vực làm việc chính -->
+    <main class="main-grid">
+      <!-- Khung hiển thị Rubik -->
+      <section class="stage-viewport">
+        <!-- Biển báo mặt đang chỉnh sửa nổi bật ngay trên màn hình -->
+        <div id="activeFaceHUD" class="face-hud hidden">
+          <div class="hud-badge" id="hudStep">MẶT 1/6</div>
+          <div class="hud-info">
+            <strong id="hudFaceName">MẶT TRƯỚC (FRONT)</strong>
+            <span id="hudOrientation">Giữ tâm Trắng ở trên, Xanh lá hướng thẳng về mặt bạn</span>
+          </div>
+        </div>
+
+        <div id="canvas3d" class="view-surface active"></div>
+        <div id="view2d" class="view-surface"></div>
+
+        <!-- Màn hình chờ tính toán hướng giải -->
+        <div id="loadingOverlay" class="glass-overlay hidden">
+          <div class="pulse-ring"></div>
+          <h3>Đang tính toán hướng giải tối ưu...</h3>
+          <p>Đang kiểm tra cấu trúc các viên cạnh, góc và rút gọn bước xoay</p>
+        </div>
+
+        <!-- Thông báo hoàn thành -->
+        <div id="doneModal" class="glass-overlay hidden">
+          <div class="done-card">
+            <div class="done-icon">✨</div>
+            <h2>Giải Rubik Thành Công!</h2>
+            <p id="doneSummary">Hoàn thành trong 0 bước.</p>
+            <div class="done-btns">
+              <button id="btnReplay" class="btn btn-glass">↺ Xem lại</button>
+              <button id="btnNewCube" class="btn btn-glow">Giải cục mới</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bảng điều khiển bên phải -->
+      <aside class="control-sidebar">
+        <!-- 2 Lựa chọn chế độ nhìn: 3D hoặc 2D -->
+        <div class="card">
+          <div class="card-header">CHẾ ĐỘ HIỂN THỊ</div>
+          <div class="mode-switch">
+            <button id="btnView3D" class="mode-btn active">
+              <span class="dot"></span> 1. Khối 3D
+            </button>
+            <button id="btnView2D" class="mode-btn">
+              <span class="dot"></span> 2. Bản 2D
+            </button>
+          </div>
+        </div>
+
+        <!-- MÀN HÌNH 1: Trang chủ -->
+        <div id="stageHome" class="card stage-panel">
+          <h2>Sẵn sàng giải Rubik</h2>
+          <p class="sub-text">Chọn kích thước khối ở góc trên, sau đó nhập màu từng mặt theo hướng dẫn tự động xoay hoặc chạy thử chế độ xáo trộn.</p>
+          <button id="btnStartInput" class="btn btn-glow full">Bắt đầu nhập màu giải</button>
+          <button id="btnDemoScramble" class="btn btn-glass full">Xáo trộn & Giải thử ngay</button>
+        </div>
+
+        <!-- MÀN HÌNH 2: Nhập màu từng mặt -->
+        <div id="stageInput" class="card stage-panel hidden">
+          <div class="step-header">
+            <span class="pill-tag" id="faceStepBadge">Bước 1 / 6</span>
+            <h3 id="faceTitle">Mặt Trước (Front)</h3>
+          </div>
+          <p class="sub-text" id="faceHint">Chọn màu bên dưới rồi chạm vào các ô đang phát sáng viền xanh.</p>
+
+          <!-- Bảng chọn 6 màu -->
+          <div class="palette-grid" id="colorPalette">
+            <button class="swatch active" data-color="U" style="--sw:#ffffff"><span>Trắng</span></button>
+            <button class="swatch" data-color="R" style="--sw:#ef4444"><span>Đỏ</span></button>
+            <button class="swatch" data-color="F" style="--sw:#22c55e"><span>Lá</span></button>
+            <button class="swatch" data-color="D" style="--sw:#eab308"><span>Vàng</span></button>
+            <button class="swatch" data-color="L" style="--sw:#f97316"><span>Cam</span></button>
+            <button class="swatch" data-color="B" style="--sw:#3b82f6"><span>Dương</span></button>
+          </div>
+
+          <!-- Bộ đếm số ô từng màu -->
+          <div id="colorCountBar" class="counter-grid"></div>
+
+          <!-- Báo lỗi màu nếu sai -->
+          <div id="inputErrorMsg" class="alert-box hidden"></div>
+
+          <!-- Hộp câu hỏi xác nhận xong mặt -->
+          <div class="question-card">
+            <p>Bạn đã nhập xong mặt này chưa?</p>
+            <div class="q-actions">
+              <button id="btnPrevFace" class="btn btn-glass">← Mặt trước</button>
+              <button id="btnNextFace" class="btn btn-glow">Xong, đổi mặt →</button>
+            </div>
+          </div>
+
+          <button id="btnCancelInput" class="btn btn-text full">Hủy bỏ & Quay về</button>
+        </div>
+
+        <!-- MÀN HÌNH 3: Trạng thái đang giải -->
+        <div id="stageSolveInfo" class="card stage-panel hidden">
+          <h2>Trình chiếu lời giải</h2>
+          <p class="sub-text">Theo dõi từng bước xoay trên khối Rubik hoặc dùng thanh công cụ bên dưới để tua lại bước trước và chỉnh tốc độ.</p>
+          <button id="btnBackToHome" class="btn btn-glass full">Nhập cục Rubik khác</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bảng công thức nhỏ ở dưới + Thanh điều khiển tốc độ & tua bước -->
+    <footer id="solutionBar" class="bottom-dock hidden">
+      <div class="formula-header">
+        <span>CÔNG THỨC GIẢI</span>
+        <span id="stepCounterText">Bước 0 / 0</span>
+      </div>
+      <div class="formula-track" id="formulaStrip"></div>
+
+      <div class="dock-controls">
+        <div class="btn-group">
+          <button id="btnStepBack" class="dock-btn" title="Tua lại bước hồi nãy">⏮ Lùi bước</button>
+          <button id="btnPlayPause" class="dock-btn primary" title="Chạy / Tạm dừng">▶ Bắt đầu chạy</button>
+          <button id="btnStepForward" class="dock-btn" title="Tiến 1 bước">Tiến bước ⏭</button>
+        </div>
+
+        <div class="speed-box">
+          <span>Tốc độ: <strong id="speedValue">1.0x</strong></span>
+          <input type="range" id="speedSlider" min="0.3" max="2.5" step="0.1" value="1.0" />
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
