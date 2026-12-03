@@ -60,17 +60,17 @@ const FACE_SEQUENCE = [
 function getFaceGuide(size, faceIdx) {
   const f = FACE_SEQUENCE[faceIdx].key;
 
-  if (size === 3) {
-    const guides3x3 = {
-      F: "Giữ tâm Trắng ở trên cùng, tâm Xanh lá hướng thẳng về bạn",
-      R: "Xoay ngang cục Rubik sang phải 90° để tâm Đỏ hướng về bạn",
-      B: "Tiếp tục xoay ngang 90° để tâm Xanh dương hướng về bạn",
-      L: "Tiếp tục xoay ngang 90° để tâm Cam hướng về bạn",
-      U: "Quay về tâm Xanh lá, sau đó ngửa tâm Trắng trên đỉnh về phía bạn",
-      D: "Quay về tâm Xanh lá, sau đó lật tâm Vàng dưới đáy lên hướng về bạn"
-    };
-    return guides3x3[f];
-  }
+
+  const guidesNoCenter = {
+    F: "Giữ khối thẳng đứng, nhập mặt đang phát sáng viền xanh (Mặt Trước)",
+    R: "Xoay ngang khối sang trái 90° để đưa mặt bên phải ra trước",
+    B: "Xoay ngang khối tiếp 90° để đưa mặt sau ra trước",
+    L: "Xoay ngang khối tiếp 90° để đưa mặt trái ra trước",
+    U: "Lật ngửa khối lên trên 90° để đưa mặt trên ra trước",
+    D: "Lật úp khối xuống dưới 90° để đưa mặt dưới ra trước"
+  };
+  return guidesNoCenter[f];
+}
 
   const guidesNoCenter = {
     F: "Giữ khối thẳng đứng, nhập mặt đang phát sáng viền xanh (Mặt Trước)",
@@ -353,8 +353,7 @@ class RubikApp {
     hud.classList.remove("hidden");
     document.getElementById("hudStep").textContent = `MẶT ${faceIdx + 1}/6`;
    document.getElementById("hudOrientation").textContent = getFaceGuide(this.size, faceIdx);
-    document.getElementById("hudOrientation").textContent = info.guide;
-
+   document.getElementById("hudOrientation").textContent = getFaceGuide(this.size, faceIdx);
     // Đặt vị trí khung viền neon 3D ôm sát mặt đang tô
     const frameTransforms = {
       F: { pos: [0, 0, 1.38], rot: [0, 0, 0] },
